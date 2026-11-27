@@ -4,21 +4,41 @@
  
 A static single-page portfolio (About, Projects, Experience, Contact) built with vanilla HTML, CSS, and JavaScript, with no frameworks or build tools. It is hosted on GitHub Pages.
  
-Assignment 3 adds:
-- a project card that loads live data from the **GitHub REST API**, with a loading skeleton, a one-hour cache, and a fallback when the request fails;
-- **filtering and sorting** of the project cards, with messages that change based on the visitor's choices;
-- a **time-on-site timer**;
-- saved visitor choices in `localStorage`;
-- fixes from a **Lighthouse** performance and accessibility audit.
+| Assignment | What it added |
+|---|---|
+| A1 | Page structure, responsive layout, theme toggle, mobile menu |
+| A2 | Saved visitor name with time-of-day greeting, contact form validation, fade-in animation |
+| A3 | Live **GitHub REST API** card (loading skeleton, one-hour cache, fallback), **filtering and sorting** with level messages, **time-on-site timer**, saved choices in `localStorage`, **Lighthouse** fixes |
+| A4 (final) | **Fun fact button** in About Me, final documentation, and the video presentation |
+ 
+## Architecture
+ 
+```
+GitHub Pages (static files)
+        │
+        ▼
+index.html ──► css/styles.css      layout, themes, responsive breakpoints
+        │
+        ▼
+js/script.js ── DOMContentLoaded → one init…() function per feature
+        │
+        ├──► localStorage          theme, visitor name, project filters, GitHub cache
+        └──► fetch()  ───────────► api.github.com/repos/nhlsu/Omnia
+```
+ 
+- **No server code:** GitHub Pages only serves the files. Everything runs in the visitor's browser, so there are no API keys or secrets in the code.
+- **One entry point:** `js/script.js` waits for `DOMContentLoaded`, then starts each feature with its own `init…()` function.
+- **One update path for projects:** every project control and the GitHub response go through `updateProjects()`, so the grid is always filtered, sorted, and labelled the same way.
 ## File Structure
  
 | File | Purpose |
 |---|---|
 | `index.html` | Page markup: header/nav, hero (greeting + name form), About, Projects (controls, project grid, Up Next), Experience, Contact, footer (timer). |
 | `css/styles.css` | All styling: theme variables, reset, layout (Flexbox/Grid), components, GitHub card skeleton, project controls, responsive breakpoints. |
-| `js/script.js` | All interactivity, organized into 7 numbered sections (see below). |
+| `js/script.js` | All interactivity, organized into 8 numbered sections (see below). |
 | `assets/images/` | SVG images for the profile and project cards (all under 1.1 KB). |
 | `docs/` | This file and the AI usage report. |
+| `presentation/` | Slides (`slides.pdf`) and the recorded video presentation (`demo-video.mp4`). |
  
 ## JavaScript Structure
  
@@ -34,6 +54,7 @@ initFooterYear();
 initProjectControls();  // 6: set up controls before data arrives
 initGitHubCard();       // 5: may call updateProjects() when its data loads
 initVisitTimer();       // 7
+initFunFacts();         // 8
 ```
  
 `initProjectControls()` runs before `initGitHubCard()` so the controls and saved choices are ready before the Omnia card's data arrives and triggers a re-sort.
@@ -48,6 +69,7 @@ initVisitTimer();       // 7
 | 5. GitHub card | `initGitHubCard()`, `pickRepoFields()`, `readRepoCache()`, `writeRepoCache()`, `renderRepo()`, `renderRepoFallback()`, `finishLoading()`, `formatDate()` | Fetch, cache, and display the Omnia repo |
 | 6. Projects | `initProjectControls()`, `updateProjects()`, `compareCards()`, `loadProjectPrefs()`, `saveProjectPrefs()` | Filter, sort, messages, saved choices |
 | 7. Timer | `initVisitTimer()`, `pad()` | Time on site in mm:ss |
+| 8. Fun fact | `initFunFacts()` | Random fact about me on each click, no repeats |
  
 ## API Integration: Live Omnia Card
  
@@ -144,6 +166,21 @@ const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
  
 It calculates the real elapsed time each tick instead of adding 1 to a counter. Browsers slow down `setInterval` in background tabs (Chrome can delay it to once a minute), so a counter would fall behind when the visitor switches tabs. With this approach, the interval only controls how often the display refreshes, not what time it shows. The timer resets on reload by design.
  
+## Fun Fact Button (Assignment 4)
+ 
+A small personal feature in the About section: each click on **Tell me a fun fact** shows one fact from the `FUN_FACTS` array.
+ 
+```js
+do {
+  index = Math.floor(Math.random() * FUN_FACTS.length);
+} while (index === lastIndex);
+```
+ 
+- **Random index:** `Math.random()` returns a number from 0 up to (not including) 1. Multiplying by `FUN_FACTS.length` and rounding down with `Math.floor` gives a whole number from 0 to `length - 1`, so every fact has an equal chance. `Math.round` would make the first and last facts half as likely and could return `length`, which is out of range.
+- **No repeats:** `lastIndex` remembers the previous fact. The `do…while` loop picks again while the new index equals the last one. `lastIndex` starts at `-1`, so the first click can show any fact. The array must have at least two facts, or the loop would never end.
+- **Feedback:** the text is set with `textContent` (no HTML injection), the A2 `playFadeIn()` animation is reused, and the button changes to **Show another fun fact** after the first click.
+- **Accessibility:** the fact paragraph has `aria-live="polite"`, so screen readers announce each new fact.
+- **Safety check:** like the other `init…()` functions, it returns early if its elements are missing.
 ## Performance
  
 ### Method
@@ -216,10 +253,22 @@ Chrome and Edge use the Chromium engine; Safari uses WebKit. Firefox (Gecko engi
 | Omnia image would be blurry and cropped | Linked the repo's 32×32 favicon from GitHub; `object-fit: cover` scaled it up to the card width | Made a local 600×320 SVG banner around the icon |
 | First "after" Lighthouse run showed no improvement | The fixes hadn't been pushed yet / GitHub Pages hadn't finished deploying | Pushed, waited for the deploy, re-ran |
  
+## Assignment 4 Changes
+ 
+| Change | Why |
+|---|---|
+| Added the fun fact button | A small personal feature for the final version |
+| Removed a duplicated `initVisitTimer()` call (introduced while adding `initFunFacts()`) | Two timers would run at once; caught in code review before committing |
+ 
 ## Known Limitations
 - The contact form has no backend; submissions are validated but not sent.
 - Saved data (name, choices, cache) is per browser and per device.
 - If GitHub's rate limit is reached, the Omnia card shows its fallback until the limit resets.
 - Course project dates are approximate (month-end).
 - Firefox and screen readers have not been tested.
+## Future Work
+- Connect the contact form to a form service so messages are actually delivered.
+- Load every project card from GitHub, not just Omnia.
+- Test in Firefox and with a screen reader.
+- Replace the profile placeholder with a real photo.
  
