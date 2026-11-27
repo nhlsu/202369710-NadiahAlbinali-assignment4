@@ -9,6 +9,7 @@
    5. Live Omnia project card from GitHub (1-hour cache, fallback on error)
    6. Project category/level filters and sorting (choices saved)
    7. Time-on-site timer
+   8. Fun fact button (random fact, no repeats)
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -21,10 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initProjectControls();
   initGitHubCard();
   initVisitTimer();
+  initFunFacts();
 });
 
 /* ---------- 1. Theme toggle ---------- */
-
 function initThemeToggle() {
   const root = document.documentElement;
   const toggleBtn = document.getElementById('theme-toggle');
@@ -507,4 +508,35 @@ function initVisitTimer() {
 // 7 becomes "07".
 function pad(number) {
   return String(number).padStart(2, '0');
+}
+/* ---------- 8. Fun fact (A4) ---------- */
+
+const FUN_FACTS = [
+  'I brew V60 coffee and love comparing the tasting notes of different beans.',
+  'Ras Tanura beach is one of my favourite places.',
+  'I enjoy cooking for my family.',
+  'I have started watching films and reviewing them seriously.',
+  'I wish to get back into reading.'
+];
+
+function initFunFacts() {
+  const textEl = document.getElementById('fun-fact-text');
+  const button = document.getElementById('fun-fact-btn');
+  if (!textEl || !button) return;
+
+  let lastIndex = -1; // -1 means no fact has been shown yet
+
+  button.addEventListener('click', () => {
+    let index;
+
+    // Pick a random fact, but never the same one twice in a row.
+    do {
+      index = Math.floor(Math.random() * FUN_FACTS.length);
+    } while (index === lastIndex);
+
+    lastIndex = index;
+    textEl.textContent = FUN_FACTS[index];
+    playFadeIn(textEl);
+    button.textContent = 'Show another fun fact';
+  });
 }

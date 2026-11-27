@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
-   <!-- Empty favicon: stops the browser requesting /favicon.ico (which would 404) -->
+  <!-- Empty favicon: stops the browser requesting /favicon.ico (which would 404) -->
   <link rel="icon" href="data:," />
 </head>
 <body>
@@ -95,6 +95,16 @@
               <li><strong>Focus:</strong> Machine Learning &amp; Data Science</li>
               <li><strong>Languages:</strong> Arabic &amp; English</li>
             </ul>
+
+            <!-- Fun fact: js/script.js (section 8) shows a random fact on each click -->
+            <div class="fun-fact">
+              <p id="fun-fact-text" class="fun-fact-text" aria-live="polite">
+                Press the button to learn something about me.
+              </p>
+              <button type="button" id="fun-fact-btn" class="btn btn-outline">
+                Tell me a fun fact
+              </button>
+            </div>
           </div>
         </div>
       </div>
